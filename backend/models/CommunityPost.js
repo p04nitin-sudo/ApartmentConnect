@@ -1,0 +1,3 @@
+const mongoose=require("mongoose");
+const schema=new mongoose.Schema({type:{type:String,enum:["event","announcement"],required:true},title:{type:String,required:true},description:{type:String,default:""},apartmentId:{type:mongoose.Schema.Types.ObjectId,ref:"Apartment",required:true},createdBy:{type:mongoose.Schema.Types.ObjectId,ref:"User",required:true},eventDate:Date,eventTime:String,location:String,rsvps:[{user:{type:mongoose.Schema.Types.ObjectId,ref:"User"},response:{type:String,enum:["Going","Not Going"]}}],isPublished:{type:Boolean,default:true}},{timestamps:true});
+module.exports=mongoose.model("CommunityPost",schema);

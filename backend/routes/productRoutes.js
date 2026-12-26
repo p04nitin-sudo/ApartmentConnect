@@ -1,0 +1,1 @@
+const r=require("express").Router(),c=require("../controllers/productController"),{protect,authorizeRoles}=require("../middleware/authMiddleware");r.use(protect,authorizeRoles("shopkeeper"));r.get("/my-products",c.getMyProducts);r.post("/",c.addProduct);r.put("/:id",c.updateProduct);r.delete("/:id",c.deactivateProduct);module.exports=r;

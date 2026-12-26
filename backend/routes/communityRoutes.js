@@ -1,0 +1,1 @@
+const r=require("express").Router(),c=require("../controllers/communityController"),{protect,authorizeRoles}=require("../middleware/authMiddleware");r.get("/",protect,c.list);r.post("/",protect,authorizeRoles("admin"),c.create);r.put("/:id",protect,authorizeRoles("admin"),c.update);r.delete("/:id",protect,authorizeRoles("admin"),c.remove);module.exports=r;
