@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import api from "../services/api";
 
 export default function EmergencySOS() {
-  const [type, setType] = useState("Medical");
+  const [type, setType] = useState("");
   const [message, setMessage] = useState("");
 
   const [alerts, setAlerts] = useState([]);
@@ -33,6 +33,18 @@ export default function EmergencySOS() {
     setNotice("");
     setError("");
 
+    const cleanMessage = message.trim();
+
+    if (!type) {
+      setError("Please select an emergency type");
+      return;
+    }
+
+    if (cleanMessage.length < 5) {
+      setError("Please enter at least 5 characters in emergency details");
+      return;
+    }
+
     const confirmed = window.confirm(
       `Send ${type} emergency alert to your apartment Admin and Security?`
     );
@@ -44,11 +56,12 @@ export default function EmergencySOS() {
     try {
       const response = await api.post("/emergency/sos", {
         type,
-        message: message.trim()
+        message: cleanMessage
       });
 
       setNotice(response.data.message);
       setMessage("");
+      setType("");
 
       await loadMyAlerts();
 
@@ -107,30 +120,39 @@ export default function EmergencySOS() {
       <form onSubmit={sendSOS} className="sos-form">
 
         <label>
-          Emergency Type
+          Emergency Type *
 
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
+            required
           >
-            <option>Medical</option>
-            <option>Security</option>
-            <option>Fire</option>
-            <option>Other</option>
+            <option value="" disabled>
+              Select Emergency Type
+            </option>
+
+            <option value="Medical">Medical</option>
+            <option value="Security">Security</option>
+            <option value="Fire">Fire</option>
+            <option value="Other">Other</option>
           </select>
         </label>
 
         <label>
-          Emergency Details (Optional)
+          Emergency Details *
 
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
+            minLength={5}
             maxLength={500}
-            placeholder="Describe your emergency..."
+            required
+            placeholder="Describe your emergency (minimum 5 characters)..."
           />
 
-          <small>{message.length}/500</small>
+          <small>
+            {message.length}/500 characters (minimum 5)
+          </small>
         </label>
 
         <button
@@ -146,10 +168,14 @@ export default function EmergencySOS() {
             transition: "background 0.2s ease"
           }}
           onMouseEnter={(e) => {
-            if (!busy) e.currentTarget.style.background = "#B91C1C";
+            if (!busy) {
+              e.currentTarget.style.background = "#B91C1C";
+            }
           }}
           onMouseLeave={(e) => {
-            if (!busy) e.currentTarget.style.background = "#DC2626";
+            if (!busy) {
+              e.currentTarget.style.background = "#DC2626";
+            }
           }}
         >
           {busy ? "Sending SOS..." : "Send Emergency SOS"}

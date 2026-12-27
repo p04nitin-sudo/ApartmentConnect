@@ -1,27 +1,43 @@
+
 const EmergencyAlert = require("../models/EmergencyAlert");
 const Notification = require("../models/Notification");
 const User = require("../models/User");
 
-// Allowed emergency types
 const allowedTypes = ["Medical", "Security", "Fire", "Other"];
 
 // 1. Resident sends SOS
 exports.createSOS = async (req, res) => {
   try {
-    const { type, message = "", location } = req.body;
+    const { type, message, location } = req.body;
 
-    if (!allowedTypes.includes(type)) {
+    // Emergency type validation
+    if (
+      typeof type !== "string" ||
+      !allowedTypes.includes(type)
+    ) {
       return res.status(400).json({
-        message: "Choose a valid emergency type"
+        message: "Please select a valid emergency type"
       });
     }
 
-    if (
-      typeof message !== "string" ||
-      message.length > 500
-    ) {
+    // Emergency details validation
+    if (typeof message !== "string") {
       return res.status(400).json({
-        message: "Message must be under 500 characters"
+        message: "Please enter emergency details"
+      });
+    }
+
+    const cleanMessage = message.trim();
+
+    if (cleanMessage.length < 5) {
+      return res.status(400).json({
+        message: "Emergency details must contain at least 5 characters"
+      });
+    }
+
+    if (cleanMessage.length > 500) {
+      return res.status(400).json({
+        message: "Emergency details must be under 500 characters"
       });
     }
 
@@ -31,6 +47,7 @@ exports.createSOS = async (req, res) => {
     if (location) {
       const latitude = Number(location.latitude);
       const longitude = Number(location.longitude);
+
       const accuracy =
         location.accuracy == null
           ? undefined
@@ -65,7 +82,7 @@ exports.createSOS = async (req, res) => {
       apartmentId: req.user.apartmentId,
       resident: req.user._id,
       type,
-      message: message.trim(),
+      message: cleanMessage,
       location: cleanLocation
     });
 
@@ -97,8 +114,7 @@ exports.createSOS = async (req, res) => {
     }
 
     return res.status(201).json({
-      message:
-        "Emergency SOS saved successfully",
+      message: "Emergency SOS sent successfully",
       alert,
       notifiedUsers: recipients.length
     });
@@ -178,7 +194,6 @@ exports.updateAlertStatus = async (req, res) => {
       });
     }
 
-    // Find alert only inside user's apartment
     const alert = await EmergencyAlert.findOne({
       _id: req.params.id,
       apartmentId: req.user.apartmentId
@@ -213,7 +228,6 @@ exports.updateAlertStatus = async (req, res) => {
       alert.resolvedBy = req.user._id;
       alert.resolvedAt = new Date();
 
-      // Automatically acknowledge if not acknowledged
       if (!alert.acknowledgedAt) {
         alert.acknowledgedBy = req.user._id;
         alert.acknowledgedAt = new Date();
@@ -222,13 +236,11 @@ exports.updateAlertStatus = async (req, res) => {
 
     await alert.save();
 
-    // Notify resident about status update
     await Notification.create({
       user: alert.resident,
       apartmentId: alert.apartmentId,
       title: `SOS ${status}`,
-      message:
-        `Your ${alert.type} emergency alert is now ${status.toLowerCase()}.`,
+      message: `Your ${alert.type} emergency alert is now ${status.toLowerCase()}.`,
       type: "emergency_update"
     });
 
