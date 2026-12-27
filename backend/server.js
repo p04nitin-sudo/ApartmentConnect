@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
@@ -8,12 +9,25 @@ const connectDB = require("./config/db");
 
 const app = express();
 
+// Allowed frontend origins
+const allowedOrigins = [
+  "http://localhost:4173",
+  "http://localhost:5173",
+  "https://apartmentconnect-frontend-6nrl.onrender.com",
+  process.env.CLIENT_ORIGIN
+].filter(Boolean);
+
 // Middleware
 app.use(
   cors({
-    origin:
-      process.env.CLIENT_ORIGIN ||
-      "http://localhost:5173",
+    origin: function (origin, callback) {
+      // Allow requests without an origin (e.g. health checks)
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true
   })
 );
@@ -31,15 +45,13 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-// Existing API routes
+// API routes
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/admin", require("./routes/adminRoutes"));
 app.use("/api/products", require("./routes/productRoutes"));
 app.use("/api/orders", require("./routes/orderRoutes"));
 app.use("/api/resident", require("./routes/residentRoutes"));
 app.use("/api/community", require("./routes/communityRoutes"));
-
-// Emergency SOS routes
 app.use("/api/emergency", require("./routes/emergencyRoutes"));
 
 // 404 handler
