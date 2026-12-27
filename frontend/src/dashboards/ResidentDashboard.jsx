@@ -13,6 +13,9 @@ export default function ResidentDashboard() {
   const [posts, setPosts] = useState([]);
   const [notifications, setNotifications] = useState([]);
 
+  const [residentName, setResidentName] = useState("");
+  const [adminName, setAdminName] = useState("");
+
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
 
@@ -45,6 +48,19 @@ export default function ResidentDashboard() {
 
   const residentId = getResidentId();
 
+  // Load resident and apartment admin information
+  const getDashboardInfo = async () => {
+    try {
+      const r = await api.get("/resident/dashboard-info");
+
+      setResidentName(r.data.residentName || "");
+      setAdminName(r.data.adminName || "");
+    } catch (e) {
+      setResidentName("");
+      setAdminName("");
+    }
+  };
+
   // Load dashboard data
   const load = async () => {
     try {
@@ -67,11 +83,23 @@ export default function ResidentDashboard() {
         "Could not load resident dashboard"
       );
     }
+
+    await getDashboardInfo();
   };
 
   useEffect(() => {
     load();
   }, []);
+
+  // Greeting according to current time
+  const hour = new Date().getHours();
+
+  const greeting =
+    hour < 12
+      ? "Good Morning"
+      : hour < 17
+      ? "Good Afternoon"
+      : "Good Evening";
 
   // Open shop
   const open = async (s) => {
@@ -176,7 +204,6 @@ export default function ResidentDashboard() {
         { response }
       );
 
-      // Update selected RSVP immediately
       setPosts((prev) =>
         prev.map((p) =>
           p._id === id ? r.data.post : p
@@ -199,7 +226,9 @@ export default function ResidentDashboard() {
     if (!residentId) return null;
 
     const myRsvp = post.rsvps?.find(
-      (r) => String(r.user?._id || r.user) === String(residentId)
+      (r) =>
+        String(r.user?._id || r.user) ===
+        String(residentId)
     );
 
     return myRsvp?.response || null;
@@ -217,17 +246,30 @@ export default function ResidentDashboard() {
   return (
     <main className="dashboard">
 
-      {/* Header */}
+      {/* Resident Welcome Header */}
       <div className="page-heading">
         <div>
           <div className="eyebrow">
-            NEIGHBOURHOOD MARKETPLACE
+            YOUR APARTMENT, YOUR COMMUNITY
           </div>
 
-          <h1>Resident Dashboard</h1>
+          <h1>
+            {greeting}
+            {residentName ? `, ${residentName}` : ""} 👋
+          </h1>
 
           <p className="muted">
-            Order daily essentials from shops inside your apartment.
+            Welcome back! Manage your apartment activities
+            and explore your neighbourhood.
+          </p>
+
+          <p className="muted" style={{ marginTop: "10px" }}>
+            <strong>Apartment Administrator</strong>
+            {" · "}
+            Managed by{" "}
+            <strong>
+              {adminName || "Apartment Administrator"}
+            </strong>
           </p>
         </div>
 
