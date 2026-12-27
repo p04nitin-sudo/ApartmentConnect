@@ -1,6 +1,6 @@
-
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import EmergencyAlerts from "../components/EmergencyAlerts";
 
 export default function AdminDashboard() {
   const [data, setData] = useState({
@@ -40,6 +40,7 @@ export default function AdminDashboard() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
+  // Load admin dashboard data
   const load = async () => {
     try {
       const [u, s, o] = await Promise.all([
@@ -53,9 +54,12 @@ export default function AdminDashboard() {
         shops: s.data,
         overview: o.data,
       });
+
+      setErr("");
     } catch (e) {
       setErr(
-        e.response?.data?.message || "Could not load admin data"
+        e.response?.data?.message ||
+          "Could not load admin data"
       );
     }
   };
@@ -64,6 +68,7 @@ export default function AdminDashboard() {
     load();
   }, []);
 
+  // Common action handler
   const action = async (fn) => {
     setErr("");
     setMsg("");
@@ -73,10 +78,13 @@ export default function AdminDashboard() {
       setMsg(r.data.message || "Saved successfully");
       await load();
     } catch (e) {
-      setErr(e.response?.data?.message || "Action failed");
+      setErr(
+        e.response?.data?.message || "Action failed"
+      );
     }
   };
 
+  // Create another admin
   const createAdmin = (e) => {
     e.preventDefault();
 
@@ -87,11 +95,13 @@ export default function AdminDashboard() {
           email: "",
           password: "",
         });
+
         return r;
       })
     );
   };
 
+  // Create shopkeeper
   const createKeeper = (e) => {
     e.preventDefault();
 
@@ -102,11 +112,13 @@ export default function AdminDashboard() {
           email: "",
           password: "",
         });
+
         return r;
       })
     );
   };
 
+  // Create shop
   const createShop = (e) => {
     e.preventDefault();
 
@@ -118,11 +130,13 @@ export default function AdminDashboard() {
           description: "",
           owner: "",
         });
+
         return r;
       })
     );
   };
 
+  // Publish event or announcement
   const createPost = (e) => {
     e.preventDefault();
 
@@ -136,6 +150,7 @@ export default function AdminDashboard() {
           eventTime: "",
           location: "",
         });
+
         return r;
       })
     );
@@ -143,23 +158,41 @@ export default function AdminDashboard() {
 
   return (
     <main className="dashboard">
+
+      {/* Page Header */}
       <div className="page-heading">
         <div>
           <div className="eyebrow">MANAGEMENT</div>
+
           <h1>Apartment Admin</h1>
+
           <p className="muted">
-            Manage admins, residents, local shops and community updates.
+            Manage admins, residents, local shops and
+            community updates.
           </p>
         </div>
 
-        <button className="btn btn-light" onClick={load}>
+        <button
+          className="btn btn-light"
+          onClick={load}
+        >
           Refresh data
         </button>
       </div>
 
-      {msg && <div className="alert success">{msg}</div>}
-      {err && <div className="alert error">{err}</div>}
+      {msg && (
+        <div className="alert success">
+          {msg}
+        </div>
+      )}
 
+      {err && (
+        <div className="alert error">
+          {err}
+        </div>
+      )}
+
+      {/* Dashboard Statistics */}
       <div className="stats">
         {[
           ["Residents & users", data.overview.users],
@@ -174,11 +207,19 @@ export default function AdminDashboard() {
         ))}
       </div>
 
+      {/* Emergency SOS Alerts */}
+      <EmergencyAlerts />
+
+      {/* Create Accounts */}
       <div className="two-col">
+
         <section className="panel">
           <h2>Create Admin Account</h2>
 
-          <form className="stack-form" onSubmit={createAdmin}>
+          <form
+            className="stack-form"
+            onSubmit={createAdmin}
+          >
             <input
               placeholder="Full name"
               value={adminForm.name}
@@ -227,7 +268,10 @@ export default function AdminDashboard() {
         <section className="panel">
           <h2>Create Shopkeeper Account</h2>
 
-          <form className="stack-form" onSubmit={createKeeper}>
+          <form
+            className="stack-form"
+            onSubmit={createKeeper}
+          >
             <input
               placeholder="Full name"
               value={keeper.name}
@@ -272,12 +316,18 @@ export default function AdminDashboard() {
             </button>
           </form>
         </section>
+
       </div>
 
+      {/* Residents and Shopkeepers */}
       <section className="panel">
+
         <div className="section-heading">
           <h2>Residents & Shopkeepers</h2>
-          <span className="pill">{data.residents.length} users</span>
+
+          <span className="pill">
+            {data.residents.length} users
+          </span>
         </div>
 
         <div className="table-wrap">
@@ -300,32 +350,36 @@ export default function AdminDashboard() {
                   <td>{u.email}</td>
                   <td>{u.flatNumber || "—"}</td>
                   <td>{u.role}</td>
+
                   <td>
                     <span
                       className={`pill ${
                         u.isApproved ? "green" : "yellow"
                       }`}
                     >
-                      {u.isApproved ? "Approved" : "Pending"}
+                      {u.isApproved
+                        ? "Approved"
+                        : "Pending"}
                     </span>
                   </td>
 
                   <td>
-                    {u.role === "resident" && !u.isApproved && (
-                      <button
-                        className="btn btn-small btn-primary"
-                        onClick={() =>
-                          action(() =>
-                            api.put(
-                              `/admin/residents/${u._id}/approve`,
-                              {}
+                    {u.role === "resident" &&
+                      !u.isApproved && (
+                        <button
+                          className="btn btn-small btn-primary"
+                          onClick={() =>
+                            action(() =>
+                              api.put(
+                                `/admin/residents/${u._id}/approve`,
+                                {}
+                              )
                             )
-                          )
-                        }
-                      >
-                        Approve
-                      </button>
-                    )}
+                          }
+                        >
+                          Approve
+                        </button>
+                      )}
                   </td>
                 </tr>
               ))}
@@ -338,13 +392,19 @@ export default function AdminDashboard() {
             </p>
           )}
         </div>
+
       </section>
 
+      {/* Shop Management */}
       <div className="two-col">
+
         <section className="panel">
           <h2>Assign Shop</h2>
 
-          <form className="stack-form" onSubmit={createShop}>
+          <form
+            className="stack-form"
+            onSubmit={createShop}
+          >
             <input
               placeholder="Shop name"
               value={form.name}
@@ -395,12 +455,15 @@ export default function AdminDashboard() {
               }
               required
             >
-              <option value="">Choose approved shopkeeper</option>
+              <option value="">
+                Choose approved shopkeeper
+              </option>
 
               {data.residents
                 .filter(
                   (u) =>
-                    u.role === "shopkeeper" && u.isApproved
+                    u.role === "shopkeeper" &&
+                    u.isApproved
                 )
                 .map((u) => (
                   <option value={u._id} key={u._id}>
@@ -422,10 +485,15 @@ export default function AdminDashboard() {
             {data.shops.map((s) => (
               <article className="mini-card" key={s._id}>
                 <h3>{s.name}</h3>
+
                 <p>
-                  {s.category} · {s.owner?.name || "Shopkeeper"}
+                  {s.category} ·{" "}
+                  {s.owner?.name || "Shopkeeper"}
                 </p>
-                <p className="muted">{s.description}</p>
+
+                <p className="muted">
+                  {s.description}
+                </p>
 
                 <span
                   className={`pill ${
@@ -439,11 +507,16 @@ export default function AdminDashboard() {
                   className="btn btn-light btn-small"
                   onClick={() =>
                     action(() =>
-                      api.patch(`/admin/shops/${s._id}/toggle`, {})
+                      api.patch(
+                        `/admin/shops/${s._id}/toggle`,
+                        {}
+                      )
                     )
                   }
                 >
-                  {s.isActive ? "Deactivate" : "Activate"}
+                  {s.isActive
+                    ? "Deactivate"
+                    : "Activate"}
                 </button>
               </article>
             ))}
@@ -455,17 +528,24 @@ export default function AdminDashboard() {
             </p>
           )}
         </section>
+
       </div>
 
+      {/* Events and Announcements */}
       <section className="panel">
         <h2>Events & Announcements</h2>
 
         <p className="muted">
-          Published posts create in-app notifications for all approved residents.
+          Published posts create in-app notifications
+          for all approved residents.
         </p>
 
-        <form className="stack-form" onSubmit={createPost}>
+        <form
+          className="stack-form"
+          onSubmit={createPost}
+        >
           <div className="form-grid">
+
             <select
               value={post.type}
               onChange={(e) =>
@@ -475,8 +555,13 @@ export default function AdminDashboard() {
                 })
               }
             >
-              <option value="event">Community event</option>
-              <option value="announcement">Announcement</option>
+              <option value="event">
+                Community event
+              </option>
+
+              <option value="announcement">
+                Announcement
+              </option>
             </select>
 
             <input
@@ -523,6 +608,7 @@ export default function AdminDashboard() {
                 })
               }
             />
+
           </div>
 
           <textarea
@@ -541,6 +627,7 @@ export default function AdminDashboard() {
           </button>
         </form>
       </section>
+
     </main>
   );
 }

@@ -1,4 +1,3 @@
-
 const User = require("../models/User");
 const Apartment = require("../models/Apartment");
 const Shop = require("../models/Shop");
@@ -141,6 +140,61 @@ exports.createShopkeeper = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+      },
+    });
+  } catch (e) {
+    res.status(500).json({ message: e.message });
+  }
+};
+
+// Create Security Staff
+exports.createSecurity = async (req, res) => {
+  try {
+    const { name, email, password, phone } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        message: "Name, email and password are required",
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters",
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        message: "Email already registered",
+      });
+    }
+
+    const security = await User.create({
+      name: name.trim(),
+      email: normalizedEmail,
+      password: await bcrypt.hash(password, 10),
+      phone: phone || "",
+      role: "security",
+      apartmentId: req.user.apartmentId,
+      isApproved: true,
+      isActive: true,
+    });
+
+    res.status(201).json({
+      message: "Security account created successfully",
+      user: {
+        id: security._id,
+        name: security.name,
+        email: security.email,
+        phone: security.phone,
+        role: security.role,
       },
     });
   } catch (e) {

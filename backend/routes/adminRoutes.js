@@ -1,8 +1,8 @@
-
 const express = require("express");
 const router = express.Router();
 
 const adminController = require("../controllers/adminController");
+
 const {
   protect,
   authorizeRoles,
@@ -26,6 +26,9 @@ router.put("/residents/:id/approve", adminController.approveResident);
 
 // Shopkeeper management
 router.post("/shopkeepers", adminController.createShopkeeper);
+
+// Security staff management
+router.post("/security", adminController.createSecurity);
 
 // Shop management
 router.get("/shops", adminController.getShops);
