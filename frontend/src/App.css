@@ -3,8 +3,8 @@
 
 :root {
   font-family: Inter, Segoe UI, Arial, sans-serif;
-  color: #ffffff;
-  background: #47785B;
+  color: #25352D;
+  background: #EAF0E2;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -16,16 +16,16 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: #47785B;
-  color: #ffffff;
+  background: #EAF0E2;
+  color: #25352D;
 }
 
 /* HEADER */
 
 .topbar {
   min-height: 70px;
-  background: #47785B;
-  border-bottom: 1px solid #689078;
+  background: #EDF7F6;
+  border-bottom: 1px solid #cbdedb;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,12 +33,13 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
+  box-shadow: 0 3px 12px #203c2b12;
 }
 
 .brand {
   font-size: 20px;
   font-weight: 800;
-  color: #ffffff;
+  color: #47785B;
   text-decoration: none;
 }
 
@@ -50,17 +51,40 @@ body {
 
 .topbar a:not(.brand) {
   text-decoration: none;
-  color: #f0f5ef;
+  color: #365F46;
   font-weight: 600;
+  transition: 0.2s ease;
 }
 
-.topbar a:hover {
-  opacity: 0.8;
+.topbar a:not(.brand):hover {
+  color: #203F2D;
 }
 
 .nav-user {
-  color: #e0eae1;
+  color: #47785B;
   font-size: 13px;
+  font-weight: 600;
+}
+
+/* HEADER BUTTONS */
+
+.topbar button,
+.topbar .btn {
+  background: #47785B;
+  color: #ffffff;
+  border: 1px solid #47785B;
+  border-radius: 8px;
+  padding: 9px 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.topbar button:hover,
+.topbar .btn:hover {
+  background: #365F46;
+  color: #ffffff;
+  border-color: #365F46;
 }
 
 /* DASHBOARD */
@@ -69,7 +93,7 @@ body {
   max-width: 1200px;
   margin: 36px auto;
   padding: 0 24px 60px;
-  color: #ffffff;
+  color: #25352D;
 }
 
 .page-heading {
@@ -83,18 +107,18 @@ body {
 .page-heading h1 {
   font-size: 34px;
   margin: 5px 0;
-  color: #ffffff;
+  color: #25352D;
 }
 
 .eyebrow {
   font-size: 11px;
   letter-spacing: 1.8px;
   font-weight: 800;
-  color: #e0eadf;
+  color: #365F46;
 }
 
 .muted {
-  color: #e0eae1;
+  color: #365F46;
 }
 
 /* PANELS */
@@ -216,16 +240,16 @@ textarea {
   resize: vertical;
 }
 
-/* BUTTONS - VISIBLE SAGE COLOR */
+/* BUTTONS */
 
 .btn,
 button,
 input[type="button"],
 input[type="submit"],
 input[type="reset"] {
-  background: #EAF0E2;
-  color: #25352D;
-  border: 1px solid #d4dfce;
+  background: #47785B;
+  color: #ffffff;
+  border: 1px solid #47785B;
   border-radius: 9px;
   padding: 11px 16px;
   font-weight: 700;
@@ -240,9 +264,9 @@ button:hover,
 input[type="button"]:hover,
 input[type="submit"]:hover,
 input[type="reset"]:hover {
-  background: #dce8d1;
-  color: #25352D;
-  border-color: #dce8d1;
+  background: #365F46;
+  color: #ffffff;
+  border-color: #365F46;
   transform: translateY(-1px);
   box-shadow: 0 3px 10px #203c2b25;
 }
@@ -250,7 +274,8 @@ input[type="reset"]:hover {
 .btn:disabled,
 button:disabled,
 input[type="button"]:disabled,
-input[type="submit"]:disabled {
+input[type="submit"]:disabled,
+input[type="reset"]:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
@@ -264,20 +289,21 @@ input[type="submit"]:disabled {
 }
 
 .btn-primary:hover {
-  background: #365f46;
+  background: #365F46;
   color: #ffffff;
-  border-color: #365f46;
+  border-color: #365F46;
 }
 
 .btn-light {
-  background: #EAF0E2;
-  color: #25352D;
-  border-color: #d4dfce;
+  background: #47785B;
+  color: #ffffff;
+  border-color: #47785B;
 }
 
 .btn-light:hover {
-  background: #dce8d1;
-  color: #25352D;
+  background: #365F46;
+  color: #ffffff;
+  border-color: #365F46;
 }
 
 .btn-small {
@@ -511,7 +537,7 @@ th {
   align-items: center;
   justify-content: center;
   padding: 35px 18px;
-  background: #47785B;
+  background: #EAF0E2;
 }
 
 .auth-card {
@@ -653,7 +679,7 @@ th {
   display: grid;
   place-items: center;
   border-radius: 15px;
-  background: #b42318;
+  background: #47785B;
   color: white;
   font-size: 22px;
   font-weight: 900;
@@ -683,18 +709,16 @@ th {
   min-height: 100px;
 }
 
-/* SOS BUTTON */
-
 .btn-danger {
-  background: #b42318;
+  background: #47785B;
   color: white;
-  border-color: #b42318;
+  border-color: #47785B;
 }
 
 .btn-danger:hover {
-  background: #8f1c14;
+  background: #365F46;
   color: white;
-  border-color: #8f1c14;
+  border-color: #365F46;
 }
 
 .sos-submit {
