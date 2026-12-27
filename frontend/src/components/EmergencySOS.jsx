@@ -79,7 +79,17 @@ export default function EmergencySOS() {
           </p>
         </div>
 
-        <div className="sos-mark">SOS</div>
+        <div
+          className="sos-mark"
+          style={{
+            color: "#DC2626",
+            background: "#FEE2E2",
+            border: "1px solid #FCA5A5",
+            fontWeight: "800"
+          }}
+        >
+          SOS
+        </div>
       </div>
 
       {notice && (
@@ -125,8 +135,22 @@ export default function EmergencySOS() {
 
         <button
           type="submit"
-          className="btn btn-danger sos-submit"
+          className="btn sos-submit"
           disabled={busy}
+          style={{
+            background: busy ? "#EF4444" : "#DC2626",
+            color: "#FFFFFF",
+            border: "1px solid #DC2626",
+            fontWeight: "700",
+            cursor: busy ? "not-allowed" : "pointer",
+            transition: "background 0.2s ease"
+          }}
+          onMouseEnter={(e) => {
+            if (!busy) e.currentTarget.style.background = "#B91C1C";
+          }}
+          onMouseLeave={(e) => {
+            if (!busy) e.currentTarget.style.background = "#DC2626";
+          }}
         >
           {busy ? "Sending SOS..." : "Send Emergency SOS"}
         </button>
