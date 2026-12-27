@@ -216,34 +216,67 @@ textarea {
   resize: vertical;
 }
 
-/* BUTTONS */
+/* BUTTONS - VISIBLE SAGE COLOR */
 
-.btn {
-  border: 0;
+.btn,
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  background: #EAF0E2;
+  color: #25352D;
+  border: 1px solid #d4dfce;
   border-radius: 9px;
   padding: 11px 16px;
   font-weight: 700;
   cursor: pointer;
-  transition: 0.2s ease;
+  opacity: 1;
+  transition: background 0.2s ease, color 0.2s ease,
+    transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.btn:hover {
+.btn:hover,
+button:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover,
+input[type="reset"]:hover {
+  background: #dce8d1;
+  color: #25352D;
+  border-color: #dce8d1;
   transform: translateY(-1px);
-  filter: brightness(0.93);
+  box-shadow: 0 3px 10px #203c2b25;
 }
 
-.btn:disabled {
-  opacity: 0.5;
+.btn:disabled,
+button:disabled,
+input[type="button"]:disabled,
+input[type="submit"]:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .btn-primary {
   background: #47785B;
   color: #ffffff;
+  border-color: #47785B;
+}
+
+.btn-primary:hover {
+  background: #365f46;
+  color: #ffffff;
+  border-color: #365f46;
 }
 
 .btn-light {
   background: #EAF0E2;
+  color: #25352D;
+  border-color: #d4dfce;
+}
+
+.btn-light:hover {
+  background: #dce8d1;
   color: #25352D;
 }
 
@@ -296,6 +329,11 @@ textarea {
 .pill.yellow {
   background: #fff4d8;
   color: #986a11;
+}
+
+.pill.red {
+  background: #fee4e2;
+  color: #b42318;
 }
 
 /* TABLE */
@@ -645,19 +683,18 @@ th {
   min-height: 100px;
 }
 
-.sos-location-option {
-  grid-column: 1 / -1;
-  flex-direction: row !important;
-  align-items: center;
-}
-
-.sos-location-option input {
-  width: auto;
-}
+/* SOS BUTTON */
 
 .btn-danger {
   background: #b42318;
   color: white;
+  border-color: #b42318;
+}
+
+.btn-danger:hover {
+  background: #8f1c14;
+  color: white;
+  border-color: #8f1c14;
 }
 
 .sos-submit {
@@ -688,11 +725,6 @@ th {
   border-bottom: 1px solid #cbd8c9;
   padding: 13px 0;
   color: #25352D;
-}
-
-.pill.red {
-  background: #fee4e2;
-  color: #b42318;
 }
 
 /* SECURITY EMERGENCY ALERTS */
@@ -742,7 +774,6 @@ th {
     grid-template-columns: 1fr;
   }
 
-  .sos-location-option,
   .sos-submit {
     grid-column: auto;
   }
