@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -48,9 +49,103 @@ function Guard({ roles, children }) {
 function Nav() {
   const [user, setUser] = useState(getStoredUser());
 
+  const [installPrompt, setInstallPrompt] = useState(
+    window.deferredInstallPrompt || null
+  );
+
+  const [isInstalled, setIsInstalled] = useState(false);
+  const [installMessage, setInstallMessage] = useState("");
+
   const nav = useNavigate();
   const location = useLocation();
 
+  // PWA installation events
+  useEffect(() => {
+    const checkInstalled = () => {
+      const installed =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      setIsInstalled(installed);
+    };
+
+    const handleInstallAvailable = () => {
+      setInstallPrompt(window.deferredInstallPrompt || null);
+      setInstallMessage("");
+    };
+
+    const handleAppInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+      window.deferredInstallPrompt = null;
+      setInstallMessage("ApartmentConnect installed successfully!");
+    };
+
+    checkInstalled();
+
+    window.addEventListener(
+      "pwa-install-available",
+      handleInstallAvailable
+    );
+
+    window.addEventListener(
+      "pwa-app-installed",
+      handleAppInstalled
+    );
+
+    return () => {
+      window.removeEventListener(
+        "pwa-install-available",
+        handleInstallAvailable
+      );
+
+      window.removeEventListener(
+        "pwa-app-installed",
+        handleAppInstalled
+      );
+    };
+  }, []);
+
+  // Install App
+  const handleInstall = async () => {
+    setInstallMessage("");
+
+    const promptEvent =
+      window.deferredInstallPrompt || installPrompt;
+
+    if (!promptEvent) {
+      setInstallMessage(
+        "Install option is not available right now. Please use your browser menu to install ApartmentConnect."
+      );
+      return;
+    }
+
+    try {
+      // Open Chrome installation prompt
+      const promptPromise = promptEvent.prompt();
+
+      window.deferredInstallPrompt = null;
+      setInstallPrompt(null);
+
+      await promptPromise;
+
+      const result = await promptEvent.userChoice;
+
+      if (result.outcome === "accepted") {
+        setInstallMessage("Installation started!");
+      } else {
+        setInstallMessage("Installation was cancelled.");
+      }
+    } catch (error) {
+      console.error("PWA installation error:", error);
+
+      setInstallMessage(
+        "Unable to open install prompt. Please use your browser menu."
+      );
+    }
+  };
+
+  // Refresh logged-in user
   useEffect(() => {
     const refresh = () => {
       setUser(getStoredUser());
@@ -91,6 +186,7 @@ function Nav() {
             <button
               className="btn btn-light"
               onClick={logout}
+              type="button"
             >
               Logout
             </button>
@@ -98,12 +194,29 @@ function Nav() {
         ) : (
           <>
             <Link to="/login">Login</Link>
+
             <Link to="/register">
               Resident Register
             </Link>
           </>
         )}
+
+        {!isInstalled && (
+          <button
+            className="btn btn-light"
+            onClick={handleInstall}
+            type="button"
+          >
+            ⬇ Install App
+          </button>
+        )}
       </nav>
+
+      {installMessage && (
+        <span className="install-message">
+          {installMessage}
+        </span>
+      )}
     </header>
   );
 }
@@ -115,7 +228,6 @@ export default function App() {
       <Nav />
 
       <Routes>
-
         <Route
           path="/"
           element={<Navigate to="/login" replace />}
@@ -131,7 +243,6 @@ export default function App() {
           element={<Register />}
         />
 
-        {/* Admin Dashboard */}
         <Route
           path="/admin"
           element={
@@ -141,7 +252,6 @@ export default function App() {
           }
         />
 
-        {/* Shopkeeper Dashboard */}
         <Route
           path="/shopkeeper"
           element={
@@ -151,7 +261,6 @@ export default function App() {
           }
         />
 
-        {/* Resident Dashboard */}
         <Route
           path="/resident"
           element={
@@ -161,7 +270,6 @@ export default function App() {
           }
         />
 
-        {/* Security Dashboard */}
         <Route
           path="/security"
           element={
@@ -180,7 +288,6 @@ export default function App() {
           path="*"
           element={<Navigate to="/" replace />}
         />
-
       </Routes>
     </BrowserRouter>
   );
