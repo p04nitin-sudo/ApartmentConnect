@@ -1,10 +1,10 @@
+
 import { useCallback, useEffect, useState } from "react";
 import api from "../services/api";
 
 export default function EmergencySOS() {
   const [type, setType] = useState("Medical");
   const [message, setMessage] = useState("");
-  const [shareLocation, setShareLocation] = useState(true);
 
   const [alerts, setAlerts] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -27,31 +27,6 @@ export default function EmergencySOS() {
     loadMyAlerts();
   }, [loadMyAlerts]);
 
-  const getLocation = () => {
-    return new Promise((resolve) => {
-      if (!shareLocation || !navigator.geolocation) {
-        resolve(null);
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          resolve({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            accuracy: position.coords.accuracy
-          });
-        },
-        () => resolve(null),
-        {
-          enableHighAccuracy: true,
-          timeout: 7000,
-          maximumAge: 60000
-        }
-      );
-    });
-  };
-
   const sendSOS = async (e) => {
     e.preventDefault();
 
@@ -67,12 +42,9 @@ export default function EmergencySOS() {
     setBusy(true);
 
     try {
-      const location = await getLocation();
-
       const response = await api.post("/emergency/sos", {
         type,
-        message: message.trim(),
-        ...(location ? { location } : {})
+        message: message.trim()
       });
 
       setNotice(response.data.message);
@@ -149,18 +121,6 @@ export default function EmergencySOS() {
           />
 
           <small>{message.length}/500</small>
-        </label>
-
-        <label className="sos-location-option">
-          <input
-            type="checkbox"
-            checked={shareLocation}
-            onChange={(e) =>
-              setShareLocation(e.target.checked)
-            }
-          />
-
-          Share my current location
         </label>
 
         <button
