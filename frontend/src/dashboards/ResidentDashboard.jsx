@@ -294,9 +294,6 @@ export default function ResidentDashboard() {
         </div>
       )}
 
-      {/* Emergency SOS */}
-      <EmergencySOS />
-
       {/* Apartment Shops */}
       <section className="panel">
         <h2>Apartment Shops</h2>
@@ -721,6 +718,11 @@ export default function ResidentDashboard() {
             You are all caught up.
           </p>
         )}
+      </section>
+
+      {/* Emergency SOS - At the Bottom */}
+      <section className="panel">
+        <EmergencySOS />
       </section>
 
     </main>
