@@ -1,9 +1,9 @@
+
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import EmergencySOS from "../components/EmergencySOS";
 
 export default function ResidentDashboard() {
-
   const [shops, setShops] = useState([]);
   const [products, setProducts] = useState([]);
   const [shop, setShop] = useState(null);
@@ -21,6 +21,29 @@ export default function ResidentDashboard() {
 
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
+  const [rsvpLoading, setRsvpLoading] = useState("");
+
+  // Get logged-in resident ID from JWT
+  const getResidentId = () => {
+    try {
+      const token = sessionStorage.getItem("token");
+      if (!token) return null;
+
+      const payload = JSON.parse(
+        atob(
+          token.split(".")[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/")
+        )
+      );
+
+      return payload.id;
+    } catch {
+      return null;
+    }
+  };
+
+  const residentId = getResidentId();
 
   // Load dashboard data
   const load = async () => {
@@ -38,7 +61,6 @@ export default function ResidentDashboard() {
       setNotifications(n.data);
 
       setErr("");
-
     } catch (e) {
       setErr(
         e.response?.data?.message ||
@@ -61,7 +83,6 @@ export default function ResidentDashboard() {
       );
 
       setProducts(r.data);
-
     } catch (e) {
       setErr(
         e.response?.data?.message ||
@@ -122,21 +143,19 @@ export default function ResidentDashboard() {
     try {
       const r = await api.post("/orders", {
         shopId: cart[0].shopId,
-
         items: cart.map((p) => ({
           productId: p._id,
           quantity: p.quantity
         })),
-
         paymentMethod: payment,
         deliveryMethod: delivery
       });
 
       setMsg(r.data.message);
+      setErr("");
       setCart([]);
 
       load();
-
     } catch (e) {
       setErr(
         e.response?.data?.message ||
@@ -147,21 +166,43 @@ export default function ResidentDashboard() {
 
   // RSVP
   const rsvp = async (id, response) => {
+    setRsvpLoading(id);
+    setMsg("");
+    setErr("");
+
     try {
-      await api.put(
+      const r = await api.put(
         `/resident/events/${id}/rsvp`,
         { response }
       );
 
-      setMsg("RSVP saved");
-      load();
+      // Update selected RSVP immediately
+      setPosts((prev) =>
+        prev.map((p) =>
+          p._id === id ? r.data.post : p
+        )
+      );
 
+      setMsg(`Your response: ${response}`);
     } catch (e) {
       setErr(
         e.response?.data?.message ||
         "RSVP failed"
       );
+    } finally {
+      setRsvpLoading("");
     }
+  };
+
+  // Find current resident's response
+  const getMyResponse = (post) => {
+    if (!residentId) return null;
+
+    const myRsvp = post.rsvps?.find(
+      (r) => String(r.user?._id || r.user) === String(residentId)
+    );
+
+    return myRsvp?.response || null;
   };
 
   // Product search and category filter
@@ -178,7 +219,6 @@ export default function ResidentDashboard() {
 
       {/* Header */}
       <div className="page-heading">
-
         <div>
           <div className="eyebrow">
             NEIGHBOURHOOD MARKETPLACE
@@ -197,7 +237,6 @@ export default function ResidentDashboard() {
         >
           Refresh
         </button>
-
       </div>
 
       {/* Success and Error Messages */}
@@ -218,14 +257,11 @@ export default function ResidentDashboard() {
 
       {/* Apartment Shops */}
       <section className="panel">
-
         <h2>Apartment Shops</h2>
 
         <div className="card-grid">
-
           {shops.map((s) => (
             <article className="mini-card" key={s._id}>
-
               <div className="shop-icon">
                 {s.category === "Dairy"
                   ? "🥛"
@@ -235,7 +271,6 @@ export default function ResidentDashboard() {
               </div>
 
               <h3>{s.name}</h3>
-
               <p>{s.category}</p>
 
               <p className="muted">
@@ -248,10 +283,8 @@ export default function ResidentDashboard() {
               >
                 Browse products
               </button>
-
             </article>
           ))}
-
         </div>
 
         {!shops.length && (
@@ -259,15 +292,12 @@ export default function ResidentDashboard() {
             No active shops in your apartment yet.
           </p>
         )}
-
       </section>
 
       {/* Products */}
       {shop && (
         <section className="panel">
-
           <div className="section-heading">
-
             <h2>{shop.name} Products</h2>
 
             <button
@@ -276,11 +306,9 @@ export default function ResidentDashboard() {
             >
               Close shop
             </button>
-
           </div>
 
           <div className="filter-row">
-
             <input
               placeholder="Search products"
               value={search}
@@ -298,16 +326,12 @@ export default function ResidentDashboard() {
               )].map((c) => (
                 <option key={c}>{c}</option>
               ))}
-
             </select>
-
           </div>
 
           <div className="card-grid">
-
             {filtered.map((p) => (
               <article className="mini-card" key={p._id}>
-
                 <h3>{p.name}</h3>
 
                 <p className="muted">
@@ -327,10 +351,8 @@ export default function ResidentDashboard() {
                 >
                   Add to cart
                 </button>
-
               </article>
             ))}
-
           </div>
 
           {!filtered.length && (
@@ -338,13 +360,11 @@ export default function ResidentDashboard() {
               No matching products.
             </p>
           )}
-
         </section>
       )}
 
       {/* Cart */}
       <section className="panel">
-
         <h2>
           Cart ({cart.reduce(
             (n, p) => n + p.quantity,
@@ -354,7 +374,6 @@ export default function ResidentDashboard() {
 
         {cart.map((p) => (
           <div className="cart-row" key={p._id}>
-
             <span>
               {p.name} × {p.quantity}
             </span>
@@ -364,7 +383,6 @@ export default function ResidentDashboard() {
             </strong>
 
             <div className="actions">
-
               <button
                 className="btn btn-light btn-small"
                 onClick={() =>
@@ -417,17 +435,13 @@ export default function ResidentDashboard() {
               >
                 Remove
               </button>
-
             </div>
-
           </div>
         ))}
 
         {cart.length > 0 && (
           <div className="checkout">
-
             <div className="form-grid">
-
               <label>
                 Payment
 
@@ -442,9 +456,7 @@ export default function ResidentDashboard() {
                   <option value="Online">
                     Online (demo)
                   </option>
-
                 </select>
-
               </label>
 
               <label>
@@ -457,9 +469,7 @@ export default function ResidentDashboard() {
                   <option>Delivery</option>
                   <option>Pickup</option>
                 </select>
-
               </label>
-
             </div>
 
             <h3>Total ₹{total}</h3>
@@ -470,7 +480,6 @@ export default function ResidentDashboard() {
             >
               Place order
             </button>
-
           </div>
         )}
 
@@ -479,19 +488,15 @@ export default function ResidentDashboard() {
             Your cart is empty. Browse a shop to add groceries.
           </p>
         )}
-
       </section>
 
       {/* My Orders */}
       <section className="panel">
-
         <h2>My Orders</h2>
 
         {orders.map((o) => (
           <article className="order-card" key={o._id}>
-
             <div>
-
               <h3>
                 {o.shop?.name || "Apartment shop"}
               </h3>
@@ -511,7 +516,6 @@ export default function ResidentDashboard() {
                 {" · "}
                 {o.paymentMethod}
               </p>
-
             </div>
 
             <span className={`pill ${
@@ -521,7 +525,6 @@ export default function ResidentDashboard() {
             }`}>
               {o.status}
             </span>
-
           </article>
         ))}
 
@@ -530,76 +533,103 @@ export default function ResidentDashboard() {
             Your orders will appear here.
           </p>
         )}
-
       </section>
 
-      {/* Events */}
+      {/* Events and Announcements */}
       <section className="panel">
-
         <h2>Events & Announcements</h2>
 
-        {posts.map((p) => (
-          <article className="community-card" key={p._id}>
+        {posts.map((p) => {
+          const myResponse = getMyResponse(p);
 
-            <span className="pill">
-              {p.type}
-            </span>
+          const goingSelected = myResponse === "Going";
+          const notGoingSelected = myResponse === "Not Going";
 
-            <h3>{p.title}</h3>
+          return (
+            <article className="community-card" key={p._id}>
+              <span className="pill">
+                {p.type}
+              </span>
 
-            <p>{p.description}</p>
+              <h3>{p.title}</h3>
 
-            {p.type === "event" && (
-              <>
-                <p>
-                  📅{" "}
-                  {p.eventDate
-                    ? new Date(p.eventDate).toLocaleDateString()
-                    : "Date TBA"}
-                  {" "}
-                  {p.eventTime || ""}
-                  {" · "}
-                  📍 {p.location || "Apartment community"}
-                </p>
+              <p>{p.description}</p>
 
-                <div className="actions">
+              {p.type === "event" && (
+                <>
+                  <p>
+                    📅{" "}
+                    {p.eventDate
+                      ? new Date(p.eventDate).toLocaleDateString()
+                      : "Date TBA"}
+                    {" "}
+                    {p.eventTime || ""}
+                    {" · "}
+                    📍 {p.location || "Apartment community"}
+                  </p>
 
-                  <button
-                    className="btn btn-primary btn-small"
-                    onClick={() => rsvp(p._id, "Going")}
-                  >
-                    Going
-                  </button>
+                  <div className="actions">
+                    <button
+                      className="btn btn-small"
+                      disabled={rsvpLoading === p._id}
+                      onClick={() => rsvp(p._id, "Going")}
+                      style={{
+                        background: goingSelected ? "#365F46" : "#EAF0E2",
+                        color: goingSelected ? "#FFFFFF" : "#25352D",
+                        border: "1px solid #47785B",
+                        opacity: rsvpLoading === p._id ? 0.6 : 1
+                      }}
+                    >
+                      {rsvpLoading === p._id && goingSelected
+                        ? "Saving..."
+                        : goingSelected
+                        ? "✓ Going"
+                        : "Going"}
+                    </button>
 
-                  <button
-                    className="btn btn-light btn-small"
-                    onClick={() => rsvp(p._id, "Not Going")}
-                  >
-                    Not Going
-                  </button>
+                    <button
+                      className="btn btn-small"
+                      disabled={rsvpLoading === p._id}
+                      onClick={() => rsvp(p._id, "Not Going")}
+                      style={{
+                        background: notGoingSelected ? "#365F46" : "#EAF0E2",
+                        color: notGoingSelected ? "#FFFFFF" : "#25352D",
+                        border: "1px solid #47785B",
+                        opacity: rsvpLoading === p._id ? 0.6 : 1
+                      }}
+                    >
+                      {rsvpLoading === p._id && notGoingSelected
+                        ? "Saving..."
+                        : notGoingSelected
+                        ? "✓ Not Going"
+                        : "Not Going"}
+                    </button>
 
-                  <span className="muted">
-                    {p.rsvps?.length || 0} RSVPs
-                  </span>
+                    <span className="muted">
+                      {p.rsvps?.length || 0} RSVPs
+                    </span>
+                  </div>
 
-                </div>
-              </>
-            )}
-
-          </article>
-        ))}
+                  <p className="muted" style={{ marginTop: "12px" }}>
+                    {myResponse
+                      ? `Your response: ${myResponse}`
+                      : "You haven't responded to this event yet."}
+                  </p>
+                </>
+              )}
+            </article>
+          );
+        })}
 
         {!posts.length && (
           <p className="empty">
             No upcoming events or announcements.
           </p>
         )}
-
       </section>
 
       {/* Notifications */}
       <section className="panel">
-
         <h2>Notifications</h2>
 
         {notifications.map((n) => (
@@ -609,7 +639,6 @@ export default function ResidentDashboard() {
             }`}
             key={n._id}
           >
-
             <div>
               <strong>{n.title}</strong>
 
@@ -624,18 +653,24 @@ export default function ResidentDashboard() {
               <button
                 className="btn btn-light btn-small"
                 onClick={async () => {
-                  await api.put(
-                    `/resident/notifications/${n._id}/read`,
-                    {}
-                  );
+                  try {
+                    await api.put(
+                      `/resident/notifications/${n._id}/read`,
+                      {}
+                    );
 
-                  load();
+                    load();
+                  } catch (e) {
+                    setErr(
+                      e.response?.data?.message ||
+                      "Could not mark notification as read"
+                    );
+                  }
                 }}
               >
                 Mark read
               </button>
             )}
-
           </article>
         ))}
 
@@ -644,7 +679,6 @@ export default function ResidentDashboard() {
             You are all caught up.
           </p>
         )}
-
       </section>
 
     </main>
